@@ -1,0 +1,238 @@
+---
+title: "R Notebook"
+output: html_notebook
+---
+
+
+```{r setup, echo=FALSE, warning = }
+if (!require('here')) install.packages('here'); library('here')
+source(file=here('scripts','setup.R'))
+fs <- list.files(here('data/proc/2019'), pattern = '.RData', full.names = TRUE)
+for (f in fs) load(f)
+rm(fs);rm(f)
+
+pd <- position_dodge2(width = .2)
+```
+
+# 2019 Data
+
+## Colour
+
+### Descriptive
+
+```{r}
+# Find all numeric columns
+cols <- names(which(sapply(dt19c_CIs, is.numeric)))
+# Round contents to 2 digits
+dt19c_CIs[
+  , (cols) := lapply(.SD, round, digits = 2)
+  , .SDcols = cols
+]
+# Paste CI together
+dt19c_CIs[, 'CI' := paste0('[', lcl, ', ', ucl, ']')]
+
+# Report condition means & CIs
+dt19c_CIs[search_type == 'SPATIAL', .(target_distractor, distractor_distractor, mean, `CI`)]
+dt19c_CIs[search_type == 'TEMPORAL', .(target_distractor, distractor_distractor, mean, `CI`)]
+```
+
+```{r}
+plt_descCol19 <- ggplot(
+  dt19c_CIs
+  , aes(x = `Target-Distractor vs. Distractor-Distractor`, y = mean, group = search_type, colour = search_type)
+) +
+  geom_point(position = pd, size = 3) +
+  geom_line(position = pd, size = 1, aes(linetype = search_type)) +
+  geom_linerange(aes(ymin = lcl, ymax = ucl), position = pd, size = 1.5) +
+  theme_lucid(25) +
+  scale_color_bluebrown() +
+  ylab("D' (mean + 95% CI)") +
+  theme(panel.grid.minor.y = element_blank(), panel.grid.major.x = element_blank())
+```
+
+### Correlations between search tasks
+
+```{r}
+dt19c_dp[, cor(dprime[search_type == 'SPATIAL'], dprime[search_type=='TEMPORAL'])] |> round(digits=3)
+
+dt19c_dp[
+  , .('r' = round(
+        cor(dprime[search_type == 'SPATIAL'], dprime[search_type=='TEMPORAL']),
+        digits = 3
+        )
+    )
+  , by=.(target_distractor, distractor_distractor)
+]
+
+```
+
+### Effect size estimates
+
+```{r}
+# Find all numeric columns
+cols <- names(which(sapply(dt19c_effs, is.numeric)))
+# Round contents to 2 digits
+dt19c_effs[
+  , (cols) := lapply(.SD, round, digits = 2)
+  , .SDcols = cols
+]
+# Collapse bounds to CI
+dt19c_effs[, 'CI' := paste0('[', lcl, ', ', ucl, ']')]
+
+# Report condition means & CIs
+dt19c_effs[search_type == 'SPATIAL', .(eff, mean, `CI`)]
+dt19c_effs[search_type == 'TEMPORAL', .(eff, mean, `CI`)]
+```
+
+```{r}
+plt_effsCol19 <- ggplot(
+  dt19c_effs
+  , aes(x = mean, y = eff, colour = search_type)
+) +
+  geom_point(position = pd, size = 3) +
+  geom_linerange(aes(xmin = lcl, xmax = ucl), position = pd, size = 1) +
+  theme_modern(25) +
+  scale_color_bluebrown() +
+  xlab("Effect on D' (mean + 95% CI)") +
+  ylab(NULL) +
+  theme(panel.grid.major.y = element_line(linetype = 'dashed'))
+```
+
+### Correlations between search tasks
+
+```{r}
+dt19c_dp[
+  , .('TD' = dprime[target_distractor=='HIGH'] - dprime[target_distractor=='LOW'])
+  , by = .(participant, search_type)
+][
+  , cor(TD[search_type=='SPATIAL'], TD[search_type=='TEMPORAL'])
+]
+
+dt19c_dp[
+  , .('DD' = dprime[distractor_distractor=='LOW'] - dprime[distractor_distractor=='HIGH'])
+  , by = .(participant, search_type)
+][
+  , cor(DD[search_type=='SPATIAL'], DD[search_type=='TEMPORAL'])
+]
+dt19c_dp[
+  , .('DD' = dprime[distractor_distractor=='LOW'] - dprime[distractor_distractor=='HIGH'])
+  , by = .(participant, search_type, target_distractor)
+][
+  , .('interaction' = DD[target_distractor=='HIGH'] - DD[target_distractor=="LOW"])
+  , by = .(participant, search_type)
+][
+  , cor(interaction[search_type=='SPATIAL'], interaction[search_type=='TEMPORAL'])
+]
+
+
+
+```
+
+## Lines
+
+### Descriptive
+
+```{r}
+# Find all numeric columns
+cols <- names(which(sapply(dt19l_CIs, is.numeric)))
+# Round contents to 2 digits
+dt19l_CIs[
+  , (cols) := lapply(.SD, round, digits = 2)
+  , .SDcols = cols
+]
+# Paste CI together
+dt19l_CIs[, 'CI' := paste0('[', lcl, ', ', ucl, ']')]
+
+# Report condition means & CIs
+dt19l_CIs[search_type == 'SPATIAL', .(target_distractor, distractor_distractor, mean, `CI`)]
+dt19l_CIs[search_type == 'TEMPORAL', .(target_distractor, distractor_distractor, mean, `CI`)]
+```
+
+```{r}
+plt_descLin19 <- ggplot(
+  dt19l_CIs
+  , aes(x = `Target-Distractor vs. Distractor-Distractor`, y = mean, group = search_type, colour = search_type)
+) +
+  geom_point(position = pd, size = 3) +
+  geom_line(position = pd, size = 1, aes(linetype = search_type)) +
+  geom_linerange(aes(ymin = lcl, ymax = ucl), position = pd, size = 1.5) +
+  theme_lucid(25) +
+  scale_color_bluebrown() +
+  ylab("D' (mean + 95% CI)") +
+  theme(panel.grid.minor.y = element_blank(), panel.grid.major.x = element_blank())
+```
+
+### Correlations between search tasks
+
+```{r}
+dt19l_dp[, cor(dprime[search_type == 'SPATIAL'], dprime[search_type=='TEMPORAL'])] |> round(digits=3)
+
+dt19l_dp[
+  , .('r' = round(
+        cor(dprime[search_type == 'SPATIAL'], dprime[search_type=='TEMPORAL']),
+        digits = 3
+        )
+    )
+  , by=.(target_distractor, distractor_distractor)
+]
+
+```
+
+### Effect size estimates
+
+```{r}
+# Find all numeric columns
+cols <- names(which(sapply(dt19l_effs, is.numeric)))
+# Round contents to 2 digits
+dt19l_effs[
+  , (cols) := lapply(.SD, round, digits = 2)
+  , .SDcols = cols
+]
+# Collapse bounds to CI
+dt19l_effs[, 'CI' := paste0('[', lcl, ', ', ucl, ']')]
+
+# Report condition means & CIs
+dt19l_effs[search_type == 'SPATIAL', .(eff, mean, `CI`)]
+dt19l_effs[search_type == 'TEMPORAL', .(eff, mean, `CI`)]
+```
+
+```{r}
+plt_effsLin19 <- ggplot(
+  dt19l_effs
+  , aes(x = mean, y = eff, colour = search_type)
+) +
+  geom_point(position = pd, size = 3) +
+  geom_linerange(aes(xmin = lcl, xmax = ucl), position = pd, size = 1) +
+  theme_modern(25) +
+  scale_color_bluebrown() +
+  xlab("Effect on D' (mean + 95% CI)") +
+  ylab(NULL) +
+  theme(panel.grid.major.y = element_line(linetype = 'dashed'))
+```
+
+### Correlations between search tasks
+
+```{r}
+dt19l_dp[
+  , .('TD' = dprime[target_distractor=='HIGH'] - dprime[target_distractor=='LOW'])
+  , by = .(participant, search_type)
+][
+  , cor(TD[search_type=='SPATIAL'], TD[search_type=='TEMPORAL'])
+]
+
+dt19l_dp[
+  , .('DD' = dprime[distractor_distractor=='LOW'] - dprime[distractor_distractor=='HIGH'])
+  , by = .(participant, search_type)
+][
+  , cor(DD[search_type=='SPATIAL'], DD[search_type=='TEMPORAL'])
+]
+dt19l_dp[
+  , .('DD' = dprime[distractor_distractor=='LOW'] - dprime[distractor_distractor=='HIGH'])
+  , by = .(participant, search_type, target_distractor)
+][
+  , .('interaction' = DD[target_distractor=='HIGH'] - DD[target_distractor=="LOW"])
+  , by = .(participant, search_type)
+][
+  , cor(interaction[search_type=='SPATIAL'], interaction[search_type=='TEMPORAL'])
+]
+```
