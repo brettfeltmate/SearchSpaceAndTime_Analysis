@@ -1,2 +1,7 @@
 .Rproj.user/                                                                                                                     
 .Rhistory                                                                                                                         
+<<<<<<< HEAD
+=======
+**/.DS_Store
+.DS_Store
+>>>>>>> bfe1052 (Files as found December 2025. Must have began, and forgot about, refactoring this project at some point.)
